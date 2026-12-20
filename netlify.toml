@@ -4,3 +4,8 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+[dev]
+  command = "npm run dev -- -p 3001"
+  targetPort = 3001
+  port = 8888

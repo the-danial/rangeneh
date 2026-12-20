@@ -111,10 +111,13 @@ export interface Order {
 export interface User {
   id: string;
   name: string;
+  username?: string | null;
   email: string;
   phone?: string;
   avatar?: string;
   isAdmin: boolean;
+  isGuest?: boolean;
+  authMethods?: string[];
 }
 
 export const getCartLineId = (item: Pick<CartItem, "product" | "selectedVariants" | "lineId">) => {
@@ -242,13 +245,7 @@ export const useStore = create<AppState>()(
         if (toastTimer) clearTimeout(toastTimer);
         set({ toast: null });
       },
-      user: {
-        id: "usr-demo",
-        name: "کاربر مهمان",
-        email: "",
-        phone: "",
-        isAdmin: false,
-      },
+      user: null,
       setUser: (user) => set({ user }),
       cart: [],
       addToCart: (item) => {

@@ -1,26 +1,51 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { Search, User, ShoppingBag, X, KeyRound, Package, ExternalLink } from "lucide-react";
+import {
+  Search,
+  User,
+  ShoppingBag,
+  X,
+  KeyRound,
+  Package,
+  ExternalLink,
+  LogIn,
+  LogOut,
+  Check,
+  Pencil,
+} from "lucide-react";
 import { useStore } from "@/store/useStore";
 import Logo from "@/components/Logo";
 import AppDialog from "@/components/ui/AppDialog";
+import { mapAuthUserToStoreUser, type ApiAuthUser } from "@/components/Providers";
 
 export default function TopBar({ onCartClick }: { onCartClick: () => void }) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [draftName, setDraftName] = useState("");
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [avatarBroken, setAvatarBroken] = useState(false);
   const [logoTapCount, setLogoTapCount] = useState(0);
   const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cartCount = useStore((s) => s.getCartCount());
   const searchQuery = useStore((s) => s.searchQuery);
   const setSearchQuery = useStore((s) => s.setSearchQuery);
   const user = useStore((s) => s.user);
+  const setUser = useStore((s) => s.setUser);
   const showToast = useStore((s) => s.showToast);
+
+  const isSignedIn = Boolean(user && !user.isGuest);
 
   useEffect(() => () => {
     if (tapTimer.current) clearTimeout(tapTimer.current);
   }, []);
+
+  useEffect(() => {
+    setAvatarBroken(false);
+  }, [user?.avatar]);
 
   const handleLogoTap = () => {
     if (tapTimer.current) clearTimeout(tapTimer.current);
@@ -33,12 +58,67 @@ export default function TopBar({ onCartClick }: { onCartClick: () => void }) {
     }
   };
 
+  const handleLogout = async () => {
+    setSavingProfile(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      setUser(null);
+      setEditingName(false);
+      setIsProfileOpen(false);
+      showToast("از حسابت خارج شدی", "info");
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const handleSaveName = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (savingProfile || draftName.trim().length < 2) return;
+    setSavingProfile(true);
+    try {
+      const res = await fetch("/api/auth/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: draftName.trim() }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { user?: ApiAuthUser; message?: string };
+      if (!res.ok || !data.user) {
+        showToast(data.message || "ذخیره نام انجام نشد", "error");
+        return;
+      }
+      setUser(mapAuthUserToStoreUser(data.user));
+      setEditingName(false);
+      showToast("نام پروفایل بروزرسانی شد", "success");
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-white/60 liquid-glass safe-top">
         <div className="site-container flex min-h-[64px] items-center justify-between gap-2 py-2 md:min-h-[76px] md:gap-5">
-          <button onClick={() => setIsProfileOpen(true)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white bg-white/70 shadow-sm transition hover:bg-white active:scale-95" aria-label="حساب کاربری">
-            <User size={19} className="text-primary-700" />
+          <button
+            onClick={() => setIsProfileOpen(true)}
+            className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white bg-white/70 shadow-sm transition hover:bg-white active:scale-95"
+            aria-label={isSignedIn ? `حساب کاربری ${user?.name}` : "ورود و حساب کاربری"}
+          >
+            {isSignedIn && user?.avatar && !avatarBroken ? (
+              <img
+                src={user.avatar}
+                alt={user.name}
+                onError={() => setAvatarBroken(true)}
+                className="h-9 w-9 rounded-full object-cover"
+              />
+            ) : (
+              <User size={19} className="text-primary-700" />
+            )}
+            {isSignedIn && (
+              <span
+                className="absolute bottom-0.5 right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white"
+                aria-hidden="true"
+              />
+            )}
           </button>
 
           <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
@@ -91,21 +171,110 @@ export default function TopBar({ onCartClick }: { onCartClick: () => void }) {
 
       <AppDialog
         open={isProfileOpen}
-        onOpenChange={setIsProfileOpen}
-        title={user?.name || "کاربر مهمان"}
-        description="همراه خوش‌سلیقه رنگنه"
+        onOpenChange={(open) => {
+          setIsProfileOpen(open);
+          if (!open) setEditingName(false);
+        }}
+        title={isSignedIn ? user?.name || "کاربر رنگنه" : "کاربر مهمان"}
+        description={isSignedIn ? "حساب کاربری تاییدشده رنگنه" : "همراه خوش‌سلیقه رنگنه"}
       >
         <div className="mb-4 flex items-center gap-3 rounded-2xl bg-sage-50/70 p-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-100 text-lg font-black text-primary-700">{user?.name?.[0] ?? "ر"}</div>
-          <div>
-            <p className="text-xs font-bold text-neutral-900">خوش اومدی به پروفایلت</p>
-            <p className="mt-0.5 text-[11px] text-neutral-500">سبد خرید و سفارش‌هات همین‌جا دم دستته</p>
+          {isSignedIn && user?.avatar && !avatarBroken ? (
+            <img
+              src={user.avatar}
+              alt={user.name}
+              onError={() => setAvatarBroken(true)}
+              className="h-12 w-12 shrink-0 rounded-2xl object-cover"
+            />
+          ) : (
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary-100 text-lg font-black text-primary-700">
+              {user?.name?.[0] ?? "ر"}
+            </div>
+          )}
+          <div className="min-w-0 flex-1">
+            {isSignedIn ? (
+              <>
+                <div className="flex items-center gap-2">
+                  <p className="truncate text-xs font-bold text-neutral-900">{user?.name}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDraftName(user?.name || "");
+                      setEditingName((v) => !v);
+                    }}
+                    className="rounded-full p-1 text-neutral-400 hover:bg-white hover:text-primary-700"
+                    aria-label="ویرایش نام"
+                  >
+                    <Pencil size={12} />
+                  </button>
+                </div>
+                <p className="mt-0.5 truncate text-[11px] text-neutral-500" dir="ltr">
+                  {user?.username ? `@${user.username}` : user?.phone || user?.email}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-xs font-bold text-neutral-900">هنوز وارد حسابت نشدی</p>
+                <p className="mt-0.5 text-[11px] text-neutral-500">با گوگل، شماره موبایل یا نام کاربری وارد شو</p>
+              </>
+            )}
           </div>
         </div>
-        <button onClick={() => { setIsProfileOpen(false); onCartClick(); }} className="flex w-full items-center justify-between rounded-2xl border border-neutral-100 bg-white p-4 text-right shadow-sm">
-          <span className="flex items-center gap-3 text-sm font-bold text-neutral-800"><Package size={19} className="text-primary-600" /> سبد خرید و سفارش‌هام</span>
-          <span className="text-xs text-neutral-400">مشاهده</span>
-        </button>
+
+        {isSignedIn && editingName && (
+          <form onSubmit={handleSaveName} className="mb-4 flex gap-2">
+            <input
+              type="text"
+              value={draftName}
+              onChange={(e) => setDraftName(e.target.value)}
+              placeholder="نام نمایشی جدید"
+              className="h-10 flex-1 rounded-xl border border-neutral-200 bg-white px-3 text-xs outline-none focus:border-forest-950"
+              required
+            />
+            <button
+              type="submit"
+              disabled={savingProfile || draftName.trim().length < 2}
+              className="flex h-10 items-center gap-1 rounded-xl bg-forest-950 px-3 text-xs font-bold text-white disabled:opacity-50"
+            >
+              <Check size={14} /> ذخیره
+            </button>
+          </form>
+        )}
+
+        <div className="space-y-2.5">
+          {!isSignedIn ? (
+            <Link
+              href="/login"
+              onClick={() => setIsProfileOpen(false)}
+              className="flex w-full items-center justify-between rounded-2xl bg-forest-950 p-4 text-right text-white shadow-sm transition hover:bg-sage-800"
+            >
+              <span className="flex items-center gap-3 text-sm font-black">
+                <LogIn size={18} /> ورود یا ساخت حساب کاربری
+              </span>
+              <span className="text-[11px] text-white/75">گوگل / موبایل / رمز</span>
+            </Link>
+          ) : null}
+
+          <button
+            onClick={() => { setIsProfileOpen(false); onCartClick(); }}
+            className="flex w-full items-center justify-between rounded-2xl border border-neutral-100 bg-white p-4 text-right shadow-sm transition hover:border-primary-200"
+          >
+            <span className="flex items-center gap-3 text-sm font-bold text-neutral-800"><Package size={19} className="text-primary-600" /> سبد خرید و سفارش‌هام</span>
+            <span className="text-xs text-neutral-400">مشاهده</span>
+          </button>
+
+          {isSignedIn && (
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={savingProfile}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-100 bg-rose-50/70 py-3 text-xs font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+            >
+              <LogOut size={15} /> خروج از حساب کاربری
+            </button>
+          )}
+        </div>
+
         <div className="mt-5 border-t border-neutral-100 pt-4">
           <button onClick={() => { window.location.href = "/admin"; }} className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[11px] font-bold text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700">
             <KeyRound size={14} /> ورود همکاران و مدیریت <ExternalLink size={12} />

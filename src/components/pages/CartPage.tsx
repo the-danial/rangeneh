@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Minus, Plus, Trash2, ShoppingBag, Tag, CreditCard, Truck, Gift, CheckCircle2, ShieldCheck, X } from "lucide-react";
 import { useStore, Order, getCartLineId } from "@/store/useStore";
@@ -21,6 +22,7 @@ export default function CartPage({ onBack, onProductClick }: { onBack: () => voi
   const cart = useStore((state) => state.cart);
   const products = useStore((state) => state.products);
   const discountCodes = useStore((state) => state.discountCodes);
+  const user = useStore((state) => state.user);
   const updateCartQuantity = useStore((state) => state.updateCartQuantity);
   const removeFromCart = useStore((state) => state.removeFromCart);
   const clearCart = useStore((state) => state.clearCart);
@@ -39,6 +41,12 @@ export default function CartPage({ onBack, onProductClick }: { onBack: () => voi
   const [address, setAddress] = useState("");
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!checkoutOpen || !user || user.isGuest) return;
+    setFullName((current) => current || user.name || "");
+    setPhone((current) => current || user.phone || "");
+  }, [checkoutOpen, user]);
 
   const lines = useMemo(() => cart.map((item) => {
     const product = products.find((candidate) => candidate.id === item.product.id) ?? item.product;
@@ -195,6 +203,12 @@ export default function CartPage({ onBack, onProductClick }: { onBack: () => voi
         description="اطلاعات تحویل سفارش رو وارد کن."
       >
         <form onSubmit={(event) => { event.preventDefault(); completeOrder(); }}>
+          {(!user || user.isGuest) && (
+            <div className="mb-3 flex items-center justify-between rounded-xl bg-sage-50/80 px-3 py-2 text-[11px] text-neutral-600">
+              <span>با حساب کاربری اطلاعاتت سریع‌تر پر می‌شه</span>
+              <Link href="/login" className="font-bold text-primary-700 hover:underline">ورود به حساب</Link>
+            </div>
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
             {shippingFields.map(({ label, name, value, setValue, type, autoComplete }) => (
               <label key={name} className="text-[11px] font-bold text-neutral-500">
