@@ -1,4 +1,4 @@
-import { boolean, index, integer, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core'
+import { boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core'
 
 export const users = pgTable('users', {
   id: text('id').primaryKey(),
@@ -66,6 +66,34 @@ export const userSessions = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index('user_sessions_user_id_idx').on(table.userId)]
+)
+
+export const customerOrders = pgTable(
+  'customer_orders',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    orderNumber: text('order_number').notNull(),
+    status: text('status').notNull().default('pending'),
+    items: jsonb('items').notNull(),
+    totalAmount: integer('total_amount').notNull(),
+    discountAmount: integer('discount_amount').notNull().default(0),
+    giftBox: boolean('gift_box').notNull().default(false),
+    giftBoxPrice: integer('gift_box_price').notNull().default(0),
+    shippingAmount: integer('shipping_amount').notNull().default(0),
+    finalAmount: integer('final_amount').notNull(),
+    shippingAddress: jsonb('shipping_address').notNull(),
+    notes: text('notes'),
+    paymentMethod: text('payment_method').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('customer_orders_user_created_idx').on(table.userId, table.createdAt),
+    uniqueIndex('customer_orders_number_uidx').on(table.orderNumber),
+  ]
 )
 
 export const authAttempts = pgTable('auth_attempts', {

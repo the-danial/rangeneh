@@ -41,7 +41,7 @@ export default function ProductCard({ product, index, onClick, layout = "grid" }
 
   return (
     <motion.article
-      className={`group relative flex min-w-0 flex-col overflow-hidden rounded-[1.55rem] border border-neutral-200/60 bg-white shadow-[0_8px_28px_rgba(49,35,42,.045)] transition duration-300 hover:-translate-y-1 hover:border-primary-200 hover:shadow-[0_18px_40px_rgba(49,35,42,.1)] ${layout === "zigzag" && index % 2 === 1 ? "mt-7 lg:mt-10" : ""}`}
+      className={`group relative flex min-w-0 flex-col overflow-hidden rounded-[1.55rem] border border-white/80 bg-[color:var(--surface)] shadow-[0_10px_28px_rgba(78,55,47,.06)] transition duration-300 hover:-translate-y-1 hover:border-primary-200 hover:shadow-[0_18px_40px_rgba(49,35,42,.1)] ${layout === "zigzag" && index % 2 === 1 ? "mt-7 lg:mt-10" : ""}`}
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index * .045, .25), duration: .4 }}

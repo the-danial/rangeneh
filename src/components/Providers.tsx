@@ -17,6 +17,8 @@ export interface ApiAuthUser {
   isAdmin: boolean;
   hasPassword: boolean;
   authMethods: string[];
+  lastLoginAt?: string | null;
+  createdAt?: string;
 }
 
 export function mapAuthUserToStoreUser(authUser: ApiAuthUser) {

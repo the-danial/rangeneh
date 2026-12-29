@@ -109,6 +109,25 @@ export async function ensureAuthSchema(): Promise<void> {
           reset_at timestamptz NOT NULL,
           updated_at timestamptz NOT NULL DEFAULT now()
         );
+        CREATE TABLE IF NOT EXISTS customer_orders (
+          id text PRIMARY KEY,
+          user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          order_number text NOT NULL UNIQUE,
+          status text NOT NULL DEFAULT 'pending',
+          items jsonb NOT NULL,
+          total_amount integer NOT NULL,
+          discount_amount integer NOT NULL DEFAULT 0,
+          gift_box boolean NOT NULL DEFAULT false,
+          gift_box_price integer NOT NULL DEFAULT 0,
+          shipping_amount integer NOT NULL DEFAULT 0,
+          final_amount integer NOT NULL,
+          shipping_address jsonb NOT NULL,
+          notes text,
+          payment_method text NOT NULL,
+          created_at timestamptz NOT NULL DEFAULT now(),
+          updated_at timestamptz NOT NULL DEFAULT now()
+        );
+        CREATE INDEX IF NOT EXISTS customer_orders_user_created_idx ON customer_orders (user_id, created_at);
       `);
     })().catch((err) => {
       globalForDb.__rangenehSchemaPromise = undefined;

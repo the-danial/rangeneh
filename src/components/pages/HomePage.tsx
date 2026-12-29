@@ -32,7 +32,7 @@ export default function HomePage({ products, categories, onProductClick, onCateg
       <CategoryBar categories={categories} onCategoryClick={onCategoryClick} />
 
       <div className="site-container mt-8 grid gap-5 md:mt-12 lg:grid-cols-2">
-        <button onClick={() => setShowSkinModal(true)} className="group flex min-h-[120px] items-center gap-4 rounded-[1.8rem] border border-sage-100 bg-white p-4 text-right shadow-sm transition hover:-translate-y-0.5 hover:shadow-md md:p-6">
+        <button onClick={() => setShowSkinModal(true)} className="group flex min-h-[120px] items-center gap-4 rounded-[1.8rem] border border-white/70 bg-[color:var(--surface)] p-4 text-right shadow-sm transition hover:-translate-y-0.5 hover:shadow-md md:p-6">
           <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-[1.5rem] bg-sage-100 md:h-24 md:w-24">
             <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&q=80" onError={(event) => { event.currentTarget.src = "/product-placeholder.svg"; }} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
           </div>

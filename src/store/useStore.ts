@@ -104,8 +104,9 @@ export interface Order {
     address: string;
     postalCode?: string;
   };
+  notes?: string;
   paymentMethod: string;
-  status: "pending" | "processing" | "shipped" | "delivered";
+  status: "pending" | "processing" | "shipped" | "delivered" | "cancelled";
 }
 
 export interface User {

@@ -177,7 +177,7 @@ export default function Page() {
 
   if (!hydrated) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#faf8f6]">
+      <div className="flex min-h-dvh items-center justify-center">
         <Logo size={58} className="animate-pulse" />
       </div>
     );

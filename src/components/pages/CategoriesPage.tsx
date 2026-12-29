@@ -84,6 +84,12 @@ export default function CategoriesPage({
           {categories.map((cat, index) => {
             const count = products.filter((p) => p.category === cat.id).length;
             const isOffset = index % 2 === 1;
+            const palettes = [
+              "linear-gradient(145deg, #e7f0e8 0%, #b7cfc0 100%)",
+              "linear-gradient(145deg, #fbe7ec 0%, #efc0cd 100%)",
+              "linear-gradient(145deg, #f6eee4 0%, #e2c9ad 100%)",
+              "linear-gradient(145deg, #eee7f6 0%, #d4c4e6 100%)",
+            ];
 
             return (
               <motion.button
@@ -93,19 +99,12 @@ export default function CategoriesPage({
                   setSelectedSubcategory(null);
                   onCategoryChange?.(cat.id, undefined);
                 }}
-                className={`relative rounded-3xl overflow-hidden p-4 text-right shadow-xs hover:shadow-md transition-all active:scale-95 flex flex-col justify-between border border-neutral-100/80 ${
+                className={`relative flex flex-col justify-between overflow-hidden rounded-[1.7rem] border border-white/50 p-4 text-right shadow-[0_12px_28px_rgba(78,55,47,.07)] transition-all hover:-translate-y-1 hover:shadow-md active:scale-[.98] ${
                   isOffset ? "mt-5" : ""
                 }`}
                 style={{
-                  background:
-                    index % 4 === 0
-                      ? "linear-gradient(135deg, #f4f6f4 0%, #cbd9ce 100%)"
-                      : index % 4 === 1
-                      ? "linear-gradient(135deg, #fdf4f6 0%, #f9d5de 100%)"
-                      : index % 4 === 2
-                      ? "linear-gradient(135deg, #faf7f2 0%, #e6dac8 100%)"
-                      : "linear-gradient(135deg, #f0fdf4 0%, #bbf7d0 100%)",
-                  minHeight: isOffset ? "165px" : "150px",
+                  background: palettes[index % palettes.length],
+                  minHeight: isOffset ? "178px" : "160px",
                 }}
                 initial={{ opacity: 0, y: 25 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -113,7 +112,7 @@ export default function CategoriesPage({
               >
                 {/* Icon & Count */}
                 <div className="flex items-center justify-between">
-                  <div className="w-10 h-10 rounded-xl bg-white/80 shadow-xs flex items-center justify-center text-forest-950">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[color:var(--surface)]/85 text-forest-950 shadow-sm">
                     <CategoryIcon icon={cat.icon} size={22} />
                   </div>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/70 backdrop-blur-xs text-neutral-700 shadow-xs">
@@ -150,7 +149,7 @@ export default function CategoriesPage({
               setSelectedSubcategory(null);
               onCategoryChange?.(undefined, undefined);
             }}
-            className="w-9 h-9 rounded-full bg-white border border-neutral-200/60 shadow-xs flex items-center justify-center text-neutral-700 active:scale-90"
+            className="w-9 h-9 rounded-full bg-[color:var(--surface)] border border-neutral-200/60 shadow-xs flex items-center justify-center text-neutral-700 active:scale-90"
             aria-label="بازگشت به دسته‌ها"
           >
             <ArrowRight size={18} />
@@ -183,7 +182,7 @@ export default function CategoriesPage({
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all shrink-0 ${
                   isSelected
                     ? "bg-neutral-900 text-white shadow-sm"
-                    : "bg-white border border-neutral-200/70 text-neutral-600 hover:border-neutral-300"
+                    : "bg-[color:var(--surface)] border border-neutral-200/70 text-neutral-600 hover:border-neutral-300"
                 }`}
               >
                 <CategoryIcon icon={cat.icon} size={15} />

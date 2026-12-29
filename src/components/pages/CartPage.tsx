@@ -39,6 +39,8 @@ export default function CartPage({ onBack, onProductClick }: { onBack: () => voi
   const [province, setProvince] = useState("");
   const [city, setCity] = useState("");
   const [address, setAddress] = useState("");
+  const [postalCode, setPostalCode] = useState("");
+  const [notes, setNotes] = useState("");
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -120,11 +122,19 @@ export default function CartPage({ onBack, onProductClick }: { onBack: () => voi
     );
   };
 
-  const completeOrder = () => {
+  const completeOrder = async () => {
     if (submitting) return;
-    const phoneDigits = phone.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))).replace(/\D/g, "");
+    const toAscii = (value: string) => value
+      .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+      .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
+    const phoneDigits = toAscii(phone).replace(/\D/g, "");
+    const postalDigits = toAscii(postalCode).replace(/\D/g, "");
     if (fullName.trim().length < 3 || !/^(?:98|0)?9\d{9}$/.test(phoneDigits) || province.trim().length < 2 || city.trim().length < 2 || address.trim().length < 8) {
       showToast("اسم، شماره موبایل معتبر و آدرس کامل رو بنویس تا سفارشت ثبت بشه", "error");
+      return;
+    }
+    if (!/^\d{10}$/.test(postalDigits)) {
+      showToast("کد پستی باید دقیقاً ۱۰ رقم باشه", "error");
       return;
     }
     setSubmitting(true);
@@ -140,16 +150,54 @@ export default function CartPage({ onBack, onProductClick }: { onBack: () => voi
       giftBoxPrice: giftBox ? GIFT_BOX_PRICE : 0,
       shippingAmount: shipping,
       finalAmount: total,
-      shippingAddress: { fullName: fullName.trim(), phone: phone.trim(), province: province.trim(), city: city.trim(), address: address.trim() },
+      shippingAddress: { fullName: fullName.trim(), phone: phone.trim(), province: province.trim(), city: city.trim(), address: address.trim(), postalCode: postalDigits },
+      notes: notes.trim(),
       paymentMethod,
       status: payment === "cod" ? "pending" : "processing",
     };
     const success = addOrder(order);
-    setSubmitting(false);
     if (!success) {
+      setSubmitting(false);
       showToast("موجودی بعضی کالاها تغییر کرده؛ سبدت رو یه نگاه بنداز", "error");
       return;
     }
+    const signedIn = Boolean(user && !user.isGuest);
+    if (signedIn) {
+      try {
+        const response = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: order.id,
+            orderNumber: order.orderNumber,
+            items: lines.map((line) => ({
+              productId: line.product.id,
+              name: line.product.name,
+              image: line.product.images[0],
+              quantity: line.quantity,
+              unitPrice: line.price,
+              variantText: line.variantText,
+            })),
+            totalAmount: subtotal,
+            discountAmount: discount,
+            giftBox,
+            giftBoxPrice: giftBox ? GIFT_BOX_PRICE : 0,
+            shippingAmount: shipping,
+            finalAmount: total,
+            shippingAddress: order.shippingAddress,
+            notes: notes.trim(),
+            paymentMethod,
+            status: order.status,
+          }),
+        });
+        if (!response.ok && response.status !== 409) {
+          showToast("سفارش ثبت شد، ولی ذخیره در حسابت انجام نشد. بعداً از پروفایل چک کن", "info");
+        }
+      } catch {
+        showToast("سفارش ثبت شد، ولی اتصال به حسابت برقرار نشد", "info");
+      }
+    }
+    setSubmitting(false);
     setCheckoutOpen(false);
     setCompletedOrder(order);
   };
@@ -159,12 +207,12 @@ export default function CartPage({ onBack, onProductClick }: { onBack: () => voi
   }
 
   return (
-    <div className="min-h-dvh bg-[#faf8f6] pb-36">
+    <div className="min-h-dvh pb-36">
       <header className="sticky top-0 z-30 border-b border-white/60 liquid-glass safe-top"><div className="site-container flex min-h-16 items-center justify-between py-2"><div className="flex items-center gap-3"><button onClick={onBack} className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm" aria-label="بازگشت"><ArrowRight size={18} /></button><div><h1 className="font-black text-forest-950">سبد خریدت</h1><p className="text-[10px] text-neutral-400">{lines.reduce((sum, line) => sum + line.quantity, 0).toLocaleString("fa-IR")} تا کالا</p></div></div><button onClick={() => { clearCart(); setAppliedCode(""); showToast("سبد خرید خالی شد", "info"); }} className="text-xs font-bold text-primary-700">خالی کردن سبد</button></div></header>
 
       <div className="site-container grid items-start gap-6 pt-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div>
-          <section className="rounded-2xl border border-neutral-200/60 bg-white p-4 shadow-sm" aria-label="پیشرفت ارسال رایگان">
+          <section className="rounded-2xl border border-white/70 bg-[color:var(--surface)] p-4 shadow-sm" aria-label="پیشرفت ارسال رایگان">
             <div className="mb-2 flex items-center justify-between text-xs"><span className="flex items-center gap-2 font-bold text-neutral-700"><Truck size={15} className="text-sage-700" />{shipping ? `فقط ${formatPrice(FREE_SHIPPING - subtotal)} دیگه تا ارسال رایگان مونده` : "ایول! ارسال این سفارشت رایگان شد"}</span><span className="text-neutral-400">{Math.round(progress).toLocaleString("fa-IR")}٪</span></div>
             <div className="h-2 overflow-hidden rounded-full bg-neutral-100"><motion.div className="h-full rounded-full bg-forest-950" initial={{ width: 0 }} animate={{ width: `${progress}%` }} /></div>
           </section>
@@ -173,7 +221,7 @@ export default function CartPage({ onBack, onProductClick }: { onBack: () => voi
             <AnimatePresence>
               {lines.map((line) => {
                 const sameProductQuantity = lines.filter((candidate) => candidate.product.id === line.product.id).reduce((sum, candidate) => sum + candidate.quantity, 0);
-                return <motion.article layout key={line.lineId} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} className="flex gap-3 rounded-2xl border border-neutral-200/60 bg-white p-3 shadow-sm">
+                return <motion.article layout key={line.lineId} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} className="flex gap-3 rounded-2xl border border-white/70 bg-[color:var(--surface)] p-3 shadow-sm">
                   <button onClick={() => onProductClick(line.product.id)} className="h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-neutral-100 sm:h-28 sm:w-24" aria-label={`مشاهده ${line.product.name}`}><img src={line.product.images[0] || "/product-placeholder.svg"} onError={(event) => { event.currentTarget.src = "/product-placeholder.svg"; }} alt="" className="h-full w-full object-cover" /></button>
                   <div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-2"><button onClick={() => onProductClick(line.product.id)} className="text-right"><h2 className="line-clamp-2 text-xs font-bold leading-5 text-neutral-900 md:text-sm">{line.product.name}</h2></button><button onClick={() => { removeFromCart(line.lineId); showToast("از سبد برداشته شد", "info"); }} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-neutral-300 hover:bg-primary-50 hover:text-primary-700" aria-label={`حذف ${line.product.name}`}><Trash2 size={14} /></button></div>{line.variantText && <p className="mt-1 text-[10px] text-neutral-500">{line.variantText}</p>}<div className="mt-3 flex items-center justify-between gap-2"><div className="flex items-center rounded-full bg-neutral-100 p-1"><button onClick={() => updateCartQuantity(line.lineId, line.quantity - 1)} className="flex h-8 w-8 items-center justify-center rounded-full bg-white" aria-label="کاهش تعداد">{line.quantity === 1 ? <Trash2 size={12} className="text-primary-700" /> : <Minus size={12} />}</button><span className="w-7 text-center text-xs font-black">{line.quantity.toLocaleString("fa-IR")}</span><button onClick={() => updateCartQuantity(line.lineId, line.quantity + 1)} disabled={sameProductQuantity >= line.product.stock} className="flex h-8 w-8 items-center justify-center rounded-full bg-forest-950 text-white disabled:opacity-30" aria-label="افزایش تعداد"><Plus size={12} /></button></div><span className="text-xs font-black text-forest-950">{formatPrice(line.price * line.quantity)}</span></div></div>
                 </motion.article>;
@@ -182,7 +230,7 @@ export default function CartPage({ onBack, onProductClick }: { onBack: () => voi
           </div>
         </div>
 
-        <aside className="rounded-[1.8rem] border border-neutral-200/60 bg-white p-5 shadow-sm lg:sticky lg:top-5">
+        <aside className="rounded-[1.8rem] border border-white/70 bg-[color:var(--surface)] p-5 shadow-sm lg:sticky lg:top-5">
           <label className="flex items-center justify-between gap-3 rounded-2xl bg-[#faf6f0] p-3 cursor-pointer"><span className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-nude-700"><Gift size={18} /></span><span><span className="block text-xs font-bold text-neutral-900">بسته‌بندی کادویی</span><span className="mt-1 block text-[10px] text-neutral-500">جعبه شیک، روبان و کارت کوچیک</span></span></span><input type="checkbox" checked={giftBox} onChange={(event) => setGiftBox(event.target.checked)} className="h-5 w-5 accent-[#426553]" aria-label="افزودن بسته‌بندی هدیه‌ای" /></label>
           <div className="mt-4 flex gap-2"><div className="relative flex-1"><Tag size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400" /><input value={promoCode} onChange={(event) => setPromoCode(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); applyPromo(); } }} placeholder="کد تخفیف داری؟ اینجا بزن" className="h-11 w-full rounded-xl border border-neutral-200 pr-9 pl-3 text-xs outline-none focus:border-forest-950" aria-label="کد تخفیف" /></div><button onClick={applyPromo} className="min-w-[72px] rounded-xl bg-charcoal-950 px-3 text-xs font-bold text-white">اعمال</button></div>
           {activePromo && !promoMinMet && activePromo.minOrderAmount && (
@@ -219,6 +267,14 @@ export default function CartPage({ onBack, onProductClick }: { onBack: () => voi
             <label className="text-[11px] font-bold text-neutral-500 sm:col-span-2">
               آدرس دقیق
               <textarea name="address" autoComplete="street-address" value={address} onChange={(event) => setAddress(event.target.value)} rows={3} className="mt-1 w-full resize-none rounded-xl border border-neutral-200 bg-white p-3 text-xs font-normal text-neutral-900 outline-none focus:border-forest-950" required />
+            </label>
+            <label className="text-[11px] font-bold text-neutral-500">
+              کد پستی
+              <input name="postalCode" inputMode="numeric" autoComplete="postal-code" value={postalCode} onChange={(event) => setPostalCode(event.target.value)} placeholder="۱۰ رقم، بدون خط تیره" className="mt-1 h-11 w-full rounded-xl border border-neutral-200 bg-white px-3 text-xs font-normal text-neutral-900 outline-none focus:border-forest-950" required />
+            </label>
+            <label className="text-[11px] font-bold text-neutral-500">
+              توضیحات (اختیاری)
+              <input name="notes" value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={500} placeholder="مثلاً زنگ واحد ۳، یا تحویل عصر" className="mt-1 h-11 w-full rounded-xl border border-neutral-200 bg-white px-3 text-xs font-normal text-neutral-900 outline-none focus:border-forest-950" />
             </label>
           </div>
           <fieldset className="mt-5 space-y-2">

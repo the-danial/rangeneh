@@ -796,6 +796,7 @@ export default function AdminPanel({
                     <option value="processing" className="bg-neutral-900">در حال پردازش</option>
                     <option value="shipped" className="bg-neutral-900">ارسال شده</option>
                     <option value="delivered" className="bg-neutral-900">تحویل داده شده</option>
+                    <option value="cancelled" className="bg-neutral-900">لغو شده</option>
                   </select>
                 </div>
 
@@ -806,6 +807,8 @@ export default function AdminPanel({
                     <span dir="ltr">{ord.shippingAddress.phone}</span>
                   </div>
                   <div>نشانی: {ord.shippingAddress.city}، {ord.shippingAddress.address}</div>
+                  {ord.shippingAddress.postalCode && <div>کد پستی: {ord.shippingAddress.postalCode}</div>}
+                  {ord.notes && <div>توضیح مشتری: {ord.notes}</div>}
                 </div>
 
                 {/* Items */}

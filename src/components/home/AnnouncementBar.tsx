@@ -15,19 +15,15 @@ export default function AnnouncementBar({ announcements, onCategoryClick }: Anno
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const reduceMotion = useReducedMotion();
-
   const safeIndex = activeItems.length ? index % activeItems.length : 0;
 
   useEffect(() => {
     if (activeItems.length <= 1 || paused || reduceMotion) return;
-    const timer = setInterval(() => {
-      setIndex((current) => (current + 1) % activeItems.length);
-    }, 4800);
+    const timer = setInterval(() => setIndex((current) => (current + 1) % activeItems.length), 5200);
     return () => clearInterval(timer);
   }, [activeItems.length, paused, reduceMotion]);
 
   if (!activeItems.length) return null;
-
   const current = activeItems[safeIndex];
 
   const handleAction = () => {
@@ -40,88 +36,48 @@ export default function AnnouncementBar({ announcements, onCategoryClick }: Anno
 
   return (
     <section
-      className="site-container mt-4 md:mt-5"
+      className="site-container mt-4 md:mt-6"
       aria-label="خبرها و اعلان‌های رنگنه"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
     >
-      <div className="relative overflow-hidden rounded-2xl border border-sage-200/75 bg-white/90 px-3 py-2.5 shadow-[0_6px_22px_rgba(21,59,51,0.045)] backdrop-blur-sm md:px-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-          <div className="flex items-center justify-between gap-2 sm:flex-1 sm:min-w-0">
-            <div className="flex min-w-0 flex-1 items-center gap-2.5">
-              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-forest-950 px-2.5 py-1 text-[10px] font-black text-white">
-                <span className="relative flex h-1.5 w-1.5">
-                  {!reduceMotion && (
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#e8ca8c] opacity-75" />
-                  )}
-                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#e8ca8c]" />
-                </span>
-                <Megaphone size={11} className="text-[#e8ca8c]" />
-                <span>{current.badge}</span>
+      <div className="relative overflow-hidden rounded-[1.6rem] bg-forest-950 px-4 py-4 text-white shadow-[0_16px_36px_rgba(21,59,51,.16)] md:px-6 md:py-5">
+        <div className="pointer-events-none absolute -left-10 -top-16 h-40 w-40 rounded-full bg-primary-400/20 blur-2xl" />
+        <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0 flex-1">
+            <div className="mb-2 flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-black text-[#e8ca8c]">
+                <Megaphone size={13} />
+                {current.badge}
               </span>
-
-              <div className="hidden min-w-0 flex-1 overflow-hidden sm:block">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.p
-                    key={current.id}
-                    initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                    transition={{ duration: reduceMotion ? 0.05 : 0.24 }}
-                    className="truncate text-xs font-bold text-neutral-800"
-                  >
-                    {current.text}
-                  </motion.p>
-                </AnimatePresence>
-              </div>
+              <span className="text-[10px] text-white/45">{(safeIndex + 1).toLocaleString("fa-IR")} از {activeItems.length.toLocaleString("fa-IR")}</span>
             </div>
-
-            <div className="flex shrink-0 items-center gap-1">
-              {current.linkLabel && (
-                <button
-                  onClick={handleAction}
-                  className="inline-flex h-7 items-center gap-1 rounded-full bg-primary-50 px-2.5 text-[10px] font-extrabold text-primary-700 transition hover:bg-primary-100"
-                >
-                  <span>{current.linkLabel}</span>
-                  <ArrowLeft size={11} />
-                </button>
-              )}
-              {activeItems.length > 1 && (
-                <div className="flex items-center gap-0.5 border-r border-neutral-200/70 pr-1.5">
-                  <button
-                    onClick={() => setIndex((prev) => (prev - 1 + activeItems.length) % activeItems.length)}
-                    className="flex h-7 w-7 items-center justify-center rounded-full text-neutral-400 transition hover:bg-sage-50 hover:text-forest-950"
-                    aria-label="خبر قبلی"
-                  >
-                    <ChevronRight size={14} />
-                  </button>
-                  <button
-                    onClick={() => setIndex((prev) => (prev + 1) % activeItems.length)}
-                    className="flex h-7 w-7 items-center justify-center rounded-full text-neutral-400 transition hover:bg-sage-50 hover:text-forest-950"
-                    aria-label="خبر بعدی"
-                  >
-                    <ChevronLeft size={14} />
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="sm:hidden">
             <AnimatePresence mode="wait" initial={false}>
               <motion.p
                 key={current.id}
-                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 5 }}
+                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -5 }}
-                transition={{ duration: reduceMotion ? 0.05 : 0.22 }}
-                className="text-[11px] font-bold leading-5 text-neutral-800"
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                transition={{ duration: reduceMotion ? 0.05 : 0.24 }}
+                className="text-sm font-bold leading-7 text-white md:text-base"
               >
                 {current.text}
               </motion.p>
             </AnimatePresence>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            {current.linkLabel && (
+              <button onClick={handleAction} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#e8ca8c] px-4 text-xs font-black text-forest-950">
+                {current.linkLabel}
+                <ArrowLeft size={14} />
+              </button>
+            )}
+            {activeItems.length > 1 && (
+              <div className="flex items-center gap-1">
+                <button onClick={() => setIndex((prev) => (prev - 1 + activeItems.length) % activeItems.length)} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white" aria-label="خبر قبلی"><ChevronRight size={16} /></button>
+                <button onClick={() => setIndex((prev) => (prev + 1) % activeItems.length)} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white" aria-label="خبر بعدی"><ChevronLeft size={16} /></button>
+              </div>
+            )}
           </div>
         </div>
       </div>

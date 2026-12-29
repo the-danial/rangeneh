@@ -146,7 +146,7 @@ export default function TopBar({ onCartClick }: { onCartClick: () => void }) {
                       value={searchQuery}
                       onChange={(event) => setSearchQuery(event.target.value)}
                       placeholder="اسم محصول، برند یا رنگ رو بنویس…"
-                      className="h-11 w-full rounded-full border border-primary-200 bg-white pr-10 pl-9 text-xs text-neutral-900 outline-none placeholder:text-neutral-400 focus:ring-4 focus:ring-primary-100 md:text-sm"
+                      className="h-11 w-full rounded-full border border-primary-200 bg-[color:var(--surface)] pr-10 pl-9 text-xs text-neutral-900 outline-none placeholder:text-neutral-400 focus:ring-4 focus:ring-primary-100 md:text-sm"
                       autoFocus
                       aria-label="جستجوی محصولات"
                     />
@@ -255,11 +255,22 @@ export default function TopBar({ onCartClick }: { onCartClick: () => void }) {
             </Link>
           ) : null}
 
+          {isSignedIn && (
+            <Link
+              href="/profile"
+              onClick={() => setIsProfileOpen(false)}
+              className="flex w-full items-center justify-between rounded-2xl border border-neutral-100 bg-white p-4 text-right shadow-sm transition hover:border-primary-200"
+            >
+              <span className="flex items-center gap-3 text-sm font-bold text-neutral-800"><User size={19} className="text-primary-600" /> پروفایل و تاریخچه سفارش‌ها</span>
+              <span className="text-xs text-neutral-400">مشاهده</span>
+            </Link>
+          )}
+
           <button
             onClick={() => { setIsProfileOpen(false); onCartClick(); }}
             className="flex w-full items-center justify-between rounded-2xl border border-neutral-100 bg-white p-4 text-right shadow-sm transition hover:border-primary-200"
           >
-            <span className="flex items-center gap-3 text-sm font-bold text-neutral-800"><Package size={19} className="text-primary-600" /> سبد خرید و سفارش‌هام</span>
+            <span className="flex items-center gap-3 text-sm font-bold text-neutral-800"><Package size={19} className="text-primary-600" /> سبد خرید</span>
             <span className="text-xs text-neutral-400">مشاهده</span>
           </button>
 
