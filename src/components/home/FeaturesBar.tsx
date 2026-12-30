@@ -13,7 +13,7 @@ export default function FeaturesBar() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {features.map((feature) => {
           const Icon = feature.icon;
-          return <div key={feature.title} className="flex items-center gap-3 rounded-2xl border border-neutral-200/50 bg-white p-3.5 md:p-5"><div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${feature.color}`}><Icon size={19} /></div><div><h3 className="text-[11px] font-black text-neutral-900 md:text-sm">{feature.title}</h3><p className="mt-1 text-[9px] leading-4 text-neutral-500 md:text-[11px]">{feature.desc}</p></div></div>;
+          return <div key={feature.title} className="flex items-center gap-3 rounded-2xl border-[1.5px] border-[color:var(--card-border)] bg-[color:var(--surface)] p-3.5 shadow-[0_6px_18px_rgba(39,33,38,0.04)] md:p-5"><div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${feature.color}`}><Icon size={19} /></div><div><h3 className="text-[11px] font-black text-neutral-900 md:text-sm">{feature.title}</h3><p className="mt-1 text-[9px] leading-4 text-neutral-500 md:text-[11px]">{feature.desc}</p></div></div>;
         })}
       </div>
     </section>

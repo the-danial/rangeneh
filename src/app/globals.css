@@ -52,9 +52,12 @@
     -moz-osx-font-smoothing: grayscale;
   }
   :root {
-    --page: #f3ece4;
-    --surface: #fbf7f2;
-    --surface-deep: #efe4d8;
+    --page: #eae3d8;          /* Warm Travertine / Parchment off-white page canvas */
+    --surface: #fbf9f5;       /* Silk Alabaster / Porcelain off-white for product boxes */
+    --surface-stage: #f1ebe1; /* Soft Cashmere stage for product photography */
+    --surface-deep: #e2d8c8;
+    --card-border: #cfc6b7;   /* Crisp resting hairline frame for cards */
+    --card-border-hover: #c65f7b;
   }
   body {
     margin: 0;
@@ -62,8 +65,8 @@
     min-height: 100dvh;
     overflow-x: hidden;
     background:
-      radial-gradient(ellipse 80% 40% at 100% -10%, rgba(198, 95, 123, 0.08), transparent 50%),
-      radial-gradient(ellipse 70% 36% at -10% 20%, rgba(87, 128, 105, 0.08), transparent 46%),
+      radial-gradient(ellipse 80% 42% at 100% -8%, rgba(198, 95, 123, 0.06), transparent 52%),
+      radial-gradient(ellipse 70% 38% at -10% 22%, rgba(21, 59, 51, 0.05), transparent 48%),
       var(--page);
     color: #272126;
     font-family: var(--font-family-sans);

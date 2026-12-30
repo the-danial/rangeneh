@@ -41,12 +41,12 @@ export default function ProductCard({ product, index, onClick, layout = "grid" }
 
   return (
     <motion.article
-      className={`group relative flex min-w-0 flex-col overflow-hidden rounded-[1.55rem] border border-white/80 bg-[color:var(--surface)] shadow-[0_10px_28px_rgba(78,55,47,.06)] transition duration-300 hover:-translate-y-1 hover:border-primary-200 hover:shadow-[0_18px_40px_rgba(49,35,42,.1)] ${layout === "zigzag" && index % 2 === 1 ? "mt-7 lg:mt-10" : ""}`}
+      className={`group relative flex min-w-0 flex-col overflow-hidden rounded-[1.55rem] border-[1.5px] border-[color:var(--card-border)] bg-[color:var(--surface)] shadow-[0_6px_20px_rgba(39,33,38,0.05),inset_0_1px_0_rgba(255,255,255,0.85)] transition duration-300 hover:-translate-y-1 hover:border-[color:var(--card-border-hover)] hover:shadow-[0_18px_38px_rgba(21,59,51,0.11)] ${layout === "zigzag" && index % 2 === 1 ? "mt-7 lg:mt-10" : ""}`}
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index * .045, .25), duration: .4 }}
     >
-      <div className="relative aspect-[4/4.7] overflow-hidden bg-[#f1eee9]">
+      <div className="relative aspect-[4/4.7] overflow-hidden border-b border-[#e4ddd1] bg-[color:var(--surface-stage)]">
         <button onClick={() => onClick(product)} className="block h-full w-full" aria-label={`مشاهده ${product.name}`}>
           <img
             src={product.images[0] || "/product-placeholder.svg"}
@@ -61,11 +61,11 @@ export default function ProductCard({ product, index, onClick, layout = "grid" }
             toggleWishlist(product);
             showToast(liked ? "از پسندیده‌ها برداشته شد" : "رفت تو لیست پسندیده‌هات", "info");
           }}
-          className="absolute left-2.5 top-2.5 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/70 bg-white/85 shadow-sm backdrop-blur-md transition hover:scale-105 active:scale-90"
+          className="absolute left-2.5 top-2.5 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[color:var(--card-border)] bg-[color:var(--surface)]/90 shadow-sm backdrop-blur-md transition hover:scale-105 active:scale-90"
           aria-label={liked ? "حذف از پسندیده‌ها" : "افزودن به پسندیده‌ها"}
           aria-pressed={liked}
         >
-          <Heart size={17} className={liked ? "heart-pulse fill-primary-600 text-primary-600" : "text-neutral-500"} />
+          <Heart size={17} className={liked ? "heart-pulse fill-primary-600 text-primary-600" : "text-neutral-600"} />
         </button>
         {hasDiscount && !isOut && <span className="absolute right-2.5 top-2.5 rounded-full bg-primary-700 px-2.5 py-1 text-[10px] font-black text-white shadow-sm">{getDiscountPercent(product.price, product.discountPrice!).toLocaleString("fa-IR")}٪ آف</span>}
         {product.isNew && !hasDiscount && !isOut && <span className="absolute right-2.5 top-2.5 rounded-full bg-forest-950 px-2.5 py-1 text-[10px] font-bold text-white">تازه‌وارد</span>}

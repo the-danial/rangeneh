@@ -99,12 +99,12 @@ export default function CategoriesPage({
                   setSelectedSubcategory(null);
                   onCategoryChange?.(cat.id, undefined);
                 }}
-                className={`relative flex flex-col justify-between overflow-hidden rounded-[1.7rem] border border-white/50 p-4 text-right shadow-[0_12px_28px_rgba(78,55,47,.07)] transition-all hover:-translate-y-1 hover:shadow-md active:scale-[.98] ${
-                  isOffset ? "mt-5" : ""
+                className={`relative flex flex-col justify-between overflow-hidden rounded-[1.75rem] border border-stone-200/50 p-5 text-right transition-all duration-300 hover:-translate-y-2 hover:shadow-xl active:scale-[.98] ${
+                  isOffset ? "mt-6" : ""
                 }`}
                 style={{
                   background: palettes[index % palettes.length],
-                  minHeight: isOffset ? "178px" : "160px",
+                  minHeight: isOffset ? "188px" : "170px",
                 }}
                 initial={{ opacity: 0, y: 25 }}
                 animate={{ opacity: 1, y: 0 }}
